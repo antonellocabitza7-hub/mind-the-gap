@@ -1,6 +1,6 @@
-// node strumenti/crea.mjs : prende l'app dalla cartella "Laurea magistrale/app inglese" e prepara docs, la versione che funziona da sola.
+// node strumenti/crea.mjs : prende l'app dalla cartella scritta in strumenti/origine.txt e prepara docs, la versione che funziona da sola.
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import{fileURLToPath}from'node:url';
-const Q=path.dirname(fileURLToPath(import.meta.url)),O=path.join(Q,'../../Laurea magistrale/app inglese'),D=path.join(Q,'../docs');
+const Q=path.dirname(fileURLToPath(import.meta.url)),O=path.resolve(Q,fs.readFileSync(Q+'/origine.txt','utf8').trim()),D=path.join(Q,'../docs');
 const js=['a1','a2','b1','prove','vicini','motore','carta','viaggio','disegni','paesi','mappa','strada','musica','app'].map(x=>x+'.js'),h=crypto.createHash('sha1'),hv=crypto.createHash('sha1');
 fs.mkdirSync(D+'/voci',{recursive:true});for(const f of fs.readdirSync(O+'/voci')){const b=fs.readFileSync(O+'/voci/'+f);hv.update(b);fs.writeFileSync(D+'/voci/'+f,b)}const voci='mtg-voci-'+hv.digest('hex').slice(0,8);
 const scrivi=(f,t)=>{h.update(t);fs.writeFileSync(D+'/'+f,t)};

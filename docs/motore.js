@@ -8,7 +8,7 @@ const ST=G.STAZIONI.map((s,i)=>({...s,i,linea:s.id[0]=='a'?0:s.id[0]=='b'?1:2,
  q:righe(s.q).map((r,j)=>{const p=r.split('|');return{k:`${s.id}.q${j}`,t:p[0],o:p.slice(1,5),e:p[5]}}),
  l:{t:s.l.t,d:righe(s.l.d).map(r=>[r[0],r.slice(3)]),q:righe(s.l.q).map((r,j)=>{const p=r.split('|');return{k:`${s.id}.s${j}`,t:p[0],o:p.slice(1)}})}}));
 const PER={};for(const s of ST)for(const g of[s.w,s.f,s.q,s.l.q])for(const x of g)PER[x.k]={...x,st:s.i,g:x.k.split('.')[1][0]};
-// Prove in stile Marconi: tre risposte, chiavi p1.q0 ...
+// Prove d'esame: tre risposte, chiavi p1.q0 ...
 const PROVE=G.PROVE.map((t,n)=>righe(t).map((r,j)=>{const p=r.split('|'),x={k:`p${n+1}.q${j}`,t:p[1],o:p.slice(2,5),e:p[5],st:ST.findIndex(s=>s.id==p[0]),g:'q'};return PER[x.k]=x}));
 // Risposte sbagliate vicine: gruppi di parole e traduzioni quasi giuste
 const VG={},NO=new Set();for(const g of righe(G.VICINI.g)){const a=g.split(';');for(const x of a)a.forEach(y=>y!=x&&(VG[x]??=new Set()).add(y))}
@@ -18,7 +18,7 @@ const TUTTE=ST.flatMap(s=>s.w),sensi=x=>x.split(', ');
 const uguali=(a,b)=>a.en==b.en||NO.has(a.en+'|'+b.en)||sensi(a.it).some(x=>sensi(b.it).includes(x));
 const LEZ=['Parole nuove','La regola','Altre parole','Frasi','La storia','Controllo biglietti'];
 const LINEE=[{n:'Livello A1',d:'Le basi'},{n:'Livello A2',d:'Il passato, il futuro, i consigli'},{n:'Livello B1',d:'Fino all\'esame e oltre'}];
-// Programma dell'idoneità di inglese come lo descrive la sede Unimarconi di Rieti
+// Argomenti di grammatica che tornano negli esami di inglese a risposta multipla
 const PROGRAMMA=[['Il verbo to be',['a01','a02']],['To have e il possesso con la s',['a04']],['To do: domande e negazioni',['a06']],['Present simple e routine',['a05']],['Present continuous',['a09']],['Past simple',['b01','b02']],['Present perfect',['b10','c01']],['Futuro: will e going to',['b04','b05']],['Can e pronomi oggetto',['a08']],['Must, should, could, would',['b06','b07']],['Comparativi e superlativi',['b03']],['Articoli e plurali',['a03']],['Preposizioni',['a07']],['Tag questions',['b09']],['Frasi relative',['c02']],['Do, make, take, look, see, watch',['b08']],['Much, many, some, any',['a10']]];
 const IDX=Object.fromEntries(ST.map(s=>[s.id,s.i]));
 const ESAME=[...new Set(PROGRAMMA.flatMap(p=>p[1]))].map(x=>IDX[x]);

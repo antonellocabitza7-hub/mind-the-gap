@@ -1,5 +1,5 @@
-// Cinque prove da 30 frasi a tre risposte, scritte da zero sul modello delle simulazioni Marconi:
-// stessi argomenti e stesse proporzioni, frasi nuove. Formato: tappa|frase|giusta|sbagliata|sbagliata|perché
+// Cinque prove da 30 frasi a tre risposte, scritte da zero.
+// Formato: tappa|frase|giusta|sbagliata|sbagliata|perché
 // NON cambiare l'ordine: i progressi sono legati alla posizione.
 window.PROVE=[`a05|My sister ___ to work by bus every day.|goes|go|is going|Abitudine con she: presente semplice con la s.
 a10|There isn't ___ milk in the fridge.|any|some|no|Con la frase negativa si usa any. No andrebbe con il verbo positivo: there is no milk.
