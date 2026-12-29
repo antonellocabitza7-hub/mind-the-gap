@@ -23,10 +23,11 @@ const AB=[{'':['casa1','casa2','casa3','chiesa','casa2','casa1','lampione','casa
 const mondi={};function mondo(m){const t=V[s.tappa],mio=t&&t.m==m,k=mio?t.z:['mare','citta','neve'][m],w=mio&&t.mare?1:0;return mondi[m+k+w]??={lato:-1,mon:1,spi:null,sci:.9,...MO[m],...Z[k],...(w?{mare:MO[0].mare,lato:1}:{})}}
 /* paesi lungo la strada: s.B = tratti di abitato [a,b), in metri di gioco */
 const LUN={citta:46,aero:52,cant:9,'':30},GAP=110;
-function tappa(i,n=0,fermati){if(!V[i])return;const k=i+'.'+n;if(s.k==k)return;s.k=k;s.tappa=i;const v=V[i].v,a=Math.ceil(s.pos)+8;s.B=[];s.i=n?1:0;s.attesa=!!fermati&&v.length>1;s.insegna=null;s.dir=[];pianta(n?a+34:a)}
-function pianta(a){const T=V[s.tappa],v=T.v,ult=s.i>=v.length-1,x=s.i<v.length&&!(ult&&s.attesa)?v[s.i]:null;if(x)s.i++;const t=x?.[2]||'',B={a,b:a+(x?LUN[t]:12),n:x?.[0],s:x?.[1],t};s.B.push(B);
- const pr=v[s.i];if(pr&&T.km){const f=v.length>2&&s.i==v.length-1?.45:1,km=T.km*f;s.dir.push({z:B.b+12,n:pr[0],k:T.m?Math.max(1,Math.round(km*.621))+' mi':Math.max(1,Math.round(km))+' km'})}}
-const arriva=()=>{if(!s.attesa)return;s.attesa=false;s.B=s.B.filter(b=>b.a<s.pos+24);s.dir=[];pianta(Math.max(s.pos+24,(s.B.at(-1)?.b||0)+20))};
+// s.x = chilometri veri fatti nella tappa: il cartello di un paese (T.p) esce quando ci si arriva davvero
+function tappa(i,n=0,fermati,x=0){if(!V[i])return;s.x=x;const k=i+'.'+n;if(s.k==k)return;s.k=k;s.tappa=i;s.arrivo=0;const v=V[i].v,a=Math.ceil(s.pos)+8;s.B=[];s.i=n?1:0;s.attesa=!!fermati&&v.length>1;s.insegna=null;s.dir=[];if(n&&V[i].p){s.i=V[i].p.findIndex(p=>p[3]>x-V[i].km/12);if(s.i<0)s.i=V[i].p.length-1}pianta(n?a+34:a)}
+function pianta(a){const T=V[s.tappa],v=T.p||T.v,u=v.length-1;let x=null;if(T.p){if(s.arrivo){if(s.i<=u){x=v[u];s.i=u+1}}else{let j=-1;for(let q=s.i;q<u;q++)if(v[q][3]<=s.x+.3)j=q;if(j>=0){x=v[j];s.i=j+1}}}else{x=s.i<=u&&!(s.i>=u&&s.attesa)?v[s.i]:null;if(x)s.i++}const t=x?.[2]||'',B={a,b:a+(x?LUN[t]:12),n:x?.[0],s:x?.[1],t};s.B.push(B);
+ const pr=v[s.i];if(pr&&T.p){const km=pr[3]-s.x;s.dir.push({z:B.b+12,n:pr[0],k:T.m?Math.max(1,Math.round(km*.621))+' mi':Math.max(1,Math.round(km))+' km'})}}
+const arriva=()=>{if(!s.attesa)return;s.attesa=false;s.arrivo=1;s.B=s.B.filter(b=>b.a<s.pos+24);s.dir=[];pianta(Math.max(s.pos+24,(s.B.at(-1)?.b||0)+20))};
 function borghi(){const u=s.B.at(-1);if(!V[s.tappa]||!u)return;if(s.pos+30>u.b+GAP*(.6+caso(u.a)*.6))pianta(Math.ceil(s.pos+30));while(s.B[0]&&s.B[0].b<s.pos-6)s.B.shift(),s.B.length||pianta(Math.ceil(s.pos+GAP*.7));s.dir=s.dir.filter(d=>d.z>s.pos-2);const q=s.B.find(b=>b.n&&s.pos>=b.a-1&&s.pos<b.a+6);if(q&&!q.visto){q.visto=1;s.insegna={...q,t0:s.t}}}
 const inBorgo=z=>{for(const b of s.B)if(z>=b.a&&z<b.b)return b};
 /* cartelli veri: bianco all'ingresso, sbarrato all'uscita, azzurro o verde per le direzioni */

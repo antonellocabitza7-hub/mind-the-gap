@@ -2,7 +2,9 @@
 const {ST,PER,LEZ,LINEE,PROGRAMMA,IDX,X,mesc,giorno,piuGiorni}=M,{I,muffin}=D;
 // ogni tappa prende il nome del luogo vero
 ST.forEach((s,i)=>{if(VIAGGIO[i])s.n=VIAGGIO[i].c});
-const dove=()=>V?.li??M.prossima(S)?.i??29,vaiA=()=>V?.tipo=='fine'||G.tappa?.(dove(),V?.n||0,V?.n==5);
+const dove=()=>V?.li??M.prossima(S)?.i??29,vaiA=()=>V?.tipo=='fine'||G.tappa?.(dove(),V?.n||0,V?.n==5,V?.li!=null?kmOra():0),
+// chilometri veri fatti nella tappa: un sesto per lezione, poi le domande di questa
+kmOra=()=>{if(V?.li==null){const p=M.prossima(S);return p?VIAGGIO[p.i].km*p.n/6:0}return VIAGGIO[V.li].km*(V.n+Math.max(0,Math.min(1,V.n==5?V.giuste/9:V.fatte/V.tot)))/6};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ric=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const CH='mind-the-gap',CV='mind-the-gap-corsa';
@@ -169,8 +171,10 @@ function programma(voce){const v=V,s=v.st,ms=s.dur;clearTimeout(scorre);scorre=s
 function aspetta(){const s=V?.st;if(!s||s.fatto==null||s.fermo)return;clearTimeout(scorre);s.fermo=1;corsa()}
 function autoTessere(){clearTimeout(autoT);const v=V,s=v.st,e=v.q[v.i];if(!s.mes.length||M.giudica(s.mes.map(i=>e.p[i]).join(' '),e.g)!=2&&s.mes.length<Math.max(...e.g.map(g=>M.tessere(g).length)))return;autoT=setTimeout(()=>{if(V===v&&v.st===s&&!v.escio)controlla()},800)}
 const inBreve=e=>e.ty=='gap'?[e.dopo,e.e]:e.ty=='tessere'||e.ty=='scrivi'?[e.dopo,e.it||e.nota]:e.storia!=null?[e.en+' '+e.g,'']:e.it!=null?[e.g,e.it]:e.ascolta?e.nota===e.ascolta?[e.ascolta,e.g]:[e.g,e.nota]:[e.en,e.g];
+function tratto(){if(V.tipo=='partenza')return'';const i=dove(),x=kmOra(),d=VIAGGIO.dove(i,x),n=k=>String(k).replace('.',','),g=k=>d.t.km<20?Math.round(k*10)/10:Math.round(k),io=V.li!=null;if(!d.t)return`<p>${i==9?'Finita questa tappa si vola a Londra.':'Finita questa tappa si vola a casa.'}</p>`;const s=VIAGGIO.somma(i,x),fa=g(x),ma=Math.round((g(d.t.km)-fa)*10)/10;
+ return`<div class="tratto"><div class="via" aria-hidden="true"><i style="width:${100*d.f}%"></i>${d.t.l.map(l=>`<u class="${l[1]<=x?'f':''}" style="left:${100*l[1]/d.t.km}%"></u>`).join('')}<span style="left:${100*d.f}%">${D.autoDavanti()}</span></div><div class="capi" aria-hidden="true"><b>${esc(d.t.n)}</b><b>${esc(d.nx.n)}</b></div><p>Hai fatto <b>${n(fa)} km</b> ${esc(d.da)}, ${ma>0&&ma!=1?'ne mancano':'ne manca'} <b>${ma>0?n(ma):'meno di 1'}</b> per ${esc(d.a)}. In tutto ${Math.round(s[0])} km su ${Math.round(s[1])} in ${['Sardegna','Inghilterra','Scozia'][d.t.m]}.${io?'':' Il ripasso non fa avanzare il viaggio.'}</p></div>`}
 function cSosta(su){const C=$('corsa'),T=V.tr||[],no=T.filter(x=>!x.ok),manca=V.tipo=='controllo'?9-V.giuste:V.q.length-V.i;G.base(0);
- C.innerHTML=`${pista({fatto:null})}<div class="mezzo"><div class="${su?'entra':''}">${uscita()}<div class="sosta">${muffin(no.length>T.length/2?'triste':'felice',su&&!no.length?'balla':'')}<div><h2 tabindex="-1">${no.length?'Sosta':'Sosta: tutto giusto!'}</h2><p>${T.length?`${T.length-no.length} su ${T.length} in questo tratto. `:''}${V.tipo=='controllo'?`Te ne servono ancora ${manca} giuste.`:V.tipo=='partenza'?'Si prosegue finché vai bene.':`Ancora ${plur(manca,'domanda','domande')}.`}</p></div></div>
+ C.innerHTML=`${pista({fatto:null})}<div class="mezzo"><div class="${su?'entra':''}">${uscita()}<div class="sosta">${muffin(no.length>T.length/2?'triste':'felice',su&&!no.length?'balla':'')}<div><h2 tabindex="-1">Sosta${V.tipo=='partenza'?'':' '+esc(VIAGGIO.dove(dove(),kmOra()).dove)}</h2><p>${T.length?`${T.length-no.length} su ${T.length}${no.length?' in questo tratto':', tutto giusto'}. `:''}${V.tipo=='controllo'?`Te ne servono ancora ${manca} giuste.`:V.tipo=='partenza'?'Si prosegue finché vai bene.':`Ancora ${plur(manca,'domanda','domande')}.`}</p></div></div>${tratto()}
  ${no.length?`<h3>Da rivedere</h3><div class="sbagli">${no.map(x=>`<div class="ria"><span><b lang="en">${esc(x.a)}</b>${x.b?`<span>${esc(x.b)}</span>`:''}</span>${alto(x.a)}</div>`).join('')}</div>`:''}</div></div><div class="giu"><div><button class="p" data-a="riparti">Continua</button></div></div>`;
  guardia();if(su)C.querySelector('h2').focus({preventScroll:true});G.parti()}
 function riparti(){zitto();V.sosta=0;V.tr=[];V.nt=0;entra()}
