@@ -150,3 +150,7 @@ nav button{min-height:44px;grid-auto-flow:column;align-items:center;justify-cont
 #pagina:has(.gioca){padding-bottom:165px}
 .fonte{max-width:620px;margin:14px auto 0;padding:0 16px}
 .mappa .staz.qui.vr .auto{left:-40px}.mappa .staz.qui.vl .auto{left:8px}
+
+/* avanzamento da solo e sosta */
+.mezzo.fatto button[disabled]{pointer-events:none}.scorre{grid-column:1/-1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--tr) 18%,transparent);overflow:hidden}.scorre i{display:block;height:100%;background:var(--tr);border-radius:9px;transform-origin:left;animation:scorre linear both}@keyframes scorre{to{transform:scaleX(0)}}
+.sosta{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}.sbagli .ria{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.sbagli .ria>span{display:grid;gap:2px}
